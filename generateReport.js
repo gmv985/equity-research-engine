@@ -457,11 +457,11 @@ async function buildDocument() {
       ],
     }),
     para(
-      `${d.exchangeInfo.name} (${d.exchangeInfo.operator}) is ${d.exchangeInfo.description}`,
+      `${d.exchangeInfo.name} (${d.exchangeInfo.operator}) — ${d.exchangeInfo.segment} — is Europe's premier ETF trading venue. ${d.exchangeInfo.description}`,
       { size: 20 }
     ),
     para(
-      `This report surveys the fixed-income and alternative income ETF landscape available to investors on Xetra as of ${d.reportDate}. Coverage spans ${d.categories.length} distinct ETF categories across the risk-return spectrum — from ultra-safe government bond funds through to high-yield and equity-income alternatives.`,
+      `This report surveys the fixed-income and alternative income ETF landscape available to investors on Xetra as of ${d.reportDate}. Coverage spans ${d.categories.length} distinct ETF categories across the risk-return spectrum — from ultra-safe government bond funds through to high-yield and equity-income alternatives. European fixed-income ETF flows in early 2026 have been strong: ${d.macroContext.fixedIncomeFlows2026W3}`,
       { size: 20 }
     ),
     spacer(100)
@@ -469,11 +469,15 @@ async function buildDocument() {
 
   // Macro context box
   bodyChildren.push(
-    sectionHeading("Macroeconomic Context: ECB Rate Environment"),
-    para(`ECB Deposit Rate (current): ${d.macroContext.ecbRate}`, { bold: true, size: 20 }),
+    sectionHeading("Macroeconomic Context: ECB Rate Environment (March 2026)"),
+    para(`ECB Deposit Rate (current): ${d.macroContext.ecbDepositRate}`, { bold: true, size: 20 }),
     para(`Rate Direction: ${d.macroContext.rateDirection}`, { size: 20 }),
-    para(`Peak Rate: ${d.macroContext.peakRate}`, { size: 20 }),
-    para(`Eurozone Inflation: ${d.macroContext.eurInflation}`, { size: 20 }),
+    para(`Peak Rate: ${d.macroContext.peakRate} | Rate-cutting started: ${d.macroContext.rateAtCutStart}`, { size: 20 }),
+    para(`Market-implied Terminal Rate: ${d.macroContext.terminalRateMarket}`, { size: 20 }),
+    para(`Eurozone Inflation: ${d.macroContext.eurInflation2025} (2025) → ${d.macroContext.eurInflation2026proj} (2026 proj.) → ${d.macroContext.eurInflation2027proj} (2027 proj.)`, { size: 20 }),
+    para(`GDP Growth: ${d.macroContext.gdpGrowth2025}`, { size: 20 }),
+    para(`Yield Curve: ${d.macroContext.yieldCurve}`, { size: 20 }),
+    spacer(60),
     para(d.macroContext.outlook, { size: 20, italic: true, color: COLORS.midBlue }),
     para(`Key Risk: ${d.macroContext.keyRisk}`, { size: 19, color: "C62828", italic: true }),
     spacer(150)
@@ -580,14 +584,68 @@ async function buildDocument() {
     );
   });
 
-  // 5. Disclaimer
+  // 5. Provider Matrix
+  bodyChildren.push(
+    new Paragraph({
+      heading: HeadingLevel.HEADING_1,
+      spacing: { before: 200, after: 200 },
+      children: [
+        new TextRun({
+          text: "5. ETF Provider Overview",
+          bold: true,
+          size: 36,
+          color: COLORS.darkBlue,
+          font: "Calibri",
+        }),
+      ],
+    })
+  );
+
+  // Build provider table
+  const providerHeaderRow = new TableRow({
+    tableHeader: true,
+    children: [
+      cell("Provider", { bold: true, bg: COLORS.tableHeader, color: COLORS.white, width: 1800, size: 18 }),
+      cell("Market Position", { bold: true, bg: COLORS.tableHeader, color: COLORS.white, width: 1800, size: 18 }),
+      cell("Strengths on Xetra", { bold: true, bg: COLORS.tableHeader, color: COLORS.white, size: 18 }),
+      cell("Key Fixed Income & Income ETFs", { bold: true, bg: COLORS.tableHeader, color: COLORS.white, size: 18 }),
+    ],
+  });
+  const providerRows = d.providerMatrix.map((p, idx) => {
+    const bg = idx % 2 === 0 ? COLORS.white : COLORS.tableAlt;
+    return new TableRow({
+      children: [
+        cell(p.provider, { bg, bold: true, color: COLORS.midBlue, width: 1800 }),
+        cell(p.marketShare, { bg, size: 17, width: 1800 }),
+        cell(p.strengths, { bg, size: 17 }),
+        cell(p.keyETFs, { bg, size: 16, color: COLORS.midGray }),
+      ],
+    });
+  });
+  bodyChildren.push(
+    new Table({
+      width: { size: 100, type: WidthType.PERCENTAGE },
+      rows: [providerHeaderRow, ...providerRows],
+      borders: {
+        top: { style: BorderStyle.SINGLE, size: 4, color: COLORS.borderGray },
+        bottom: { style: BorderStyle.SINGLE, size: 4, color: COLORS.borderGray },
+        left: { style: BorderStyle.SINGLE, size: 4, color: COLORS.borderGray },
+        right: { style: BorderStyle.SINGLE, size: 4, color: COLORS.borderGray },
+        insideH: { style: BorderStyle.SINGLE, size: 2, color: COLORS.borderGray },
+        insideV: { style: BorderStyle.SINGLE, size: 2, color: COLORS.borderGray },
+      },
+    }),
+    spacer(200)
+  );
+
+  // 6. Disclaimer
   bodyChildren.push(
     new Paragraph({
       heading: HeadingLevel.HEADING_1,
       spacing: { before: 200, after: 150 },
       children: [
         new TextRun({
-          text: "5. Full Disclaimer & Important Information",
+          text: "6. Full Disclaimer & Important Information",
           bold: true,
           size: 36,
           color: COLORS.darkBlue,
